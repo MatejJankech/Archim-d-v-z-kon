@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Archimédův zákon - Interaktivní web pro 7. ročník</title>
+    <style>
+        :root {
+            --primary: #6d28d9; /* Žiarivá fialová */
+            --primary-light: #8b5cf6;
+            --accent: #f59e0b; /* Výrazná oranžová */
+            --text-dark: #1e293b;
+            --text-light: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            /* Farebné prechodové pozadie pre celú stránku */
+            background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+            color: var(--text-dark);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* Hero Sekce */
+        header {
+            /* Výrazný červeno-oranžový prechod */
+            background: linear-gradient(135deg, #ff0844 0%, #ffb199 100%);
+            color: var(--text-light);
+            padding: 60px 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            border-bottom: 8px solid #ffd700;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 15px;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.3);
+        }
+
+        header p {
+            font-size: 1.3rem;
+            max-width: 800px;
+            margin: 0 auto;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        /* Karty s teorií */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        @media (max-width: 768px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            border-top: 8px solid #ec4899; /* Ružová */
+            transition: transform 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card.accent {
+            border-top-color: #06b6d4; /* Tyrkysová */
+        }
+
+        h2 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .law-box {
+            background: #fdf4ff;
+            border-left: 6px solid #d946ef;
+            padding: 20px;
+            margin: 25px 0;
+            border-radius: 0 12px 12px 0;
+            font-style: italic;
+            font-size: 1.15rem;
+            color: #86198f;
+            font-weight: bold;
+        }
+
+        /* Simulátor sekce */
+        .simulator-section {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            margin-bottom: 40px;
+            border: 3px solid #cbd5e1;
+        }
+
+        .sim-layout {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 900px) {
+            .sim-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .controls {
+            background: #f0fdfa; /* Jemne mentolová */
+            padding: 25px;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            border: 2px solid #5eead4;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-weight: bold;
+            color: #0f766e;
+        }
+
+        select {
+            padding: 10px;
+            border-radius: 8px;
+            border: 2px solid #14b8a6;
+            font-size: 1rem;
+            background: white;
+            cursor: pointer;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            color: #1e293b;
+            font-weight: bold;
+        }
+
+        select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 8px rgba(109, 40, 217, 0.4);
+        }
+
+        /* Akváriový vizuál */
+        .visualization {
+            background: #e2e8f0;
+            border-radius: 12px;
+            height: 450px;
+            position: relative;
+            border: 6px solid #64748b;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.1);
+        }
+
+        .liquid {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 300px;
+            background-color: rgba(59, 130, 246, 0.6);
+            transition: background-color 0.5s, height 0.5s;
+            border-top: 3px solid rgba(255,255,255,0.6);
+        }
+
+        .block {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            background: #b45309;
+            border-radius: 6px;
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.4), 0 5px 10px rgba(0,0,0,0.3);
+            transition: top 1s cubic-bezier(0.25, 1, 0.5, 1), background-color 0.3s;
+            top: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 0.9rem;
+            text-shadow: 1px 1px 3px black;
+            z-index: 10;
+        }
+
+        /* Šipky sil */
+        .arrow {
+            position: absolute;
+            width: 6px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 20;
+            transition: height 0.5s, bottom 0.5s, top 0.5s;
+        }
+
+        .arrow::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 8px solid transparent;
+        }
+
+        .arrow-gravity {
+            background: #ef4444; /* Červená */
+            top: 100%;
+        }
+        .arrow-gravity::after {
+            border-top-color: #ef4444;
+            bottom: -15px;
+        }
+
+        .arrow-buoyant {
+            background: #3b82f6; /* Modrá */
+            bottom: 100%;
+        }
+        .arrow-buoyant::after {
+            border-bottom-color: #3b82f6;
+            top: -15px;
+        }
+
+        .arrow-label {
+            position: absolute;
+            white-space: nowrap;
+            font-size: 0.75rem;
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 3px 8px;
+            border-radius: 4px;
+            left: 15px;
+            transform: translateY(-50%);
+            font-weight: bold;
+        }
+        .arrow-gravity .arrow-label { top: 50%; }
+        .arrow-buoyant .arrow-label { top: 50%; }
+
+        /* Výsledky panel */
+        .stats-panel {
+            margin-top: 15px;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px dashed #14b8a6;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 1rem;
+            color: #334155;
+        }
+
+        .stat-row:last-child {
+            margin-bottom: 0;
+            padding-top: 12px;
+            border-top: 1px dashed #cbd5e1;
+            align-items: center;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            color: white;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        /* Kvízová sekce */
+        .quiz-section {
+            /* Veselý žlto-oranžový prechod */
+            background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 40px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+            border: 3px solid #fff;
+        }
+
+        .quiz-section h2, .quiz-section p {
+            color: #7c2d12;
+        }
+
+        .quiz-q {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            border-left: 5px solid #f97316;
+        }
+
+        .quiz-q p {
+            font-weight: bold;
+            margin-bottom: 12px;
+            color: #9a3412;
+            font-size: 1.1rem;
+        }
+
+        .quiz-options label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: bold;
+            color: #431407;
+            padding: 10px;
+            background: white;
+            border: 2px solid #fed7aa;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .quiz-options label:hover {
+            background: #fff7ed;
+            border-color: #f97316;
+            transform: translateX(5px);
+        }
+
+        .quiz-options input {
+            cursor: pointer;
+            transform: scale(1.2);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #f97316, #ea580c);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: inline-block;
+            margin-top: 15px;
+            box-shadow: 0 4px 10px rgba(234, 88, 12, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(234, 88, 12, 0.5);
+        }
+
+        #quiz-result {
+            margin-top: 20px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            text-align: center;
+            padding: 20px;
+            border-radius: 12px;
+            display: none;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: #1e293b;
+            font-size: 1rem;
+            font-weight: bold;
+            background: rgba(255,255,255,0.5);
+            border-radius: 10px 10px 0 0;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🚢 Záhada Archimedova zákona</h1>
+        <p>Proč obří ocelové lodě plují na hladině, zatímco malý kamínek klesne na dno? Pojď to prozkoumat!</p>
+    </header>
+
+    <div class="container">
+        
+        <div class="grid-2">
+            <div class="card">
+                <h2>💡 Co je to za zákon?</h2>
+                <p>Archimédův zákon popisuje chování těles v kapalině. Říká nám, že když jakýkoliv předmět ponoříme do vody, voda ho začne vytlačovat nahoru.</p>
+                <div class="law-box">
+                    "Těleso ponořené do kapaliny je nadlehčováno silou, která se rovná tíze kapaliny stejného objemu, jako je ponořená část tělesa."
+                </div>
+            </div>
+            <div class="card accent">
+                <h2>⚔️ Souboj dvou sil</h2>
+                <p>O tom, zda předmět bude plavat, rozhoduje přetahovaná dvou sil:</p>
+                <p style="margin-top: 10px; color: #b91c1c;"><strong>1. Gravitační síla (F<sub>g</sub>):</strong> Táhne těleso dolů ke dnu. Záleží na hmotnosti materiálu.</p>
+                <p style="margin-top: 5px; color: #1d4ed8;"><strong>2. Vztlaková síla (F<sub>vz</sub>):</strong> Tlačí těleso nahoru k hladině. Záleží na objemu tělesa a hustotě kapaliny.</p>
+            </div>
+        </div>
+
+        <div class="simulator-section">
+            <h2>🎮 Virtuální Archimedova laboratoř</h2>
+            <p style="margin-bottom: 20px; color: #334155; font-size: 1.1rem;">Vyber si materiál tělesa a kapalinu v nádrži. Sleduj, jak se změní síly (šipky) a zda předmět klesne, nebo bude plavat.</p>
+            
+            <div class="sim-layout">
+                <div class="controls">
+                    <div class="control-group">
+                        <label for="material">📦 Materiál tělesa:</label>
+                        <select id="material" onchange="updateSimulation()">
+                            <option value="wood">Dřevo (600 kg/m³)</option>
+                            <option value="styrofoam">Polystyren (20 kg/m³)</option>
+                            <option value="ice">Led (920 kg/m³)</option>
+                            <option value="brick">Cihla (2000 kg/m³)</option>
+                            <option value="iron">Železo (7800 kg/m³)</option>
+                        </select>
+                    </div>
+
+                    <div class="control-group">
+                        <label for="liquid">💧 Kapalina v nádrži:</label>
+                        <select id="liquid" onchange="updateSimulation()">
+                            <option value="water">Voda (1000 kg/m³)</option>
+                            <option value="oil">Olej (850 kg/m³)</option>
+                            <option value="saltwater">Slaná voda (1150 kg/m³)</option>
+                            <option value="honey">Med (1420 kg/m³)</option>
+                        </select>
+                    </div>
+
+                    <div class="stats-panel">
+                        <div class="stat-row">
+                            <span>Hustota tělesa:</span>
+                            <span id="density-obj" style="font-weight: bold; color: #c2410c;">600 kg/m³</span>
+                        </div>
+                        <div class="stat-row">
+                            <span>Hustota kapaliny:</span>
+                            <span id="density-liq" style="font-weight: bold; color: #0369a1;">1000 kg/m³</span>
+                        </div>
+                        <div class="stat-row">
+                            <span style="font-weight: bold;">Výsledek:</span>
+                            <span id="status-badge" class="status-badge">Plave</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="visualization" id="aquarium">
+                    <div class="liquid" id="liquid-element"></div>
+                    <div class="block" id="block-element">
+                        <span id="block-text">Dřevo</span>
+                        <div class="arrow arrow-gravity" id="arrow-g"><span class="arrow-label">F<sub>g</sub></span></div>
+                        <div class="arrow arrow-buoyant" id="arrow-b"><span class="arrow-label">F<sub>vz</sub></span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="quiz-section">
+            <h2>🧠 Vyzkoušej si rychlý kvíz</h2>
+            <p style="margin-bottom: 20px; font-size: 1.1rem;">Otestuj si své znalosti předtím, než web ukážeš panu učiteli!</p>
+            
+            <form id="quiz-form">
+                <div class="quiz-q">
+                    <p>1. Ve které kapalině bude těleso nejvíce nadlehčováno?</p>
+                    <div class="quiz-options">
+                        <label><input type="radio" name="q1" value="a"> V oleji (malá hustota)</label>
+                        <label><input type="radio" name="q1" value="b"> Ve velmi slané vodě (vysoká hustota)</label>
+                        <label><input type="radio" name="q1" value="c"> V čisté vodě</label>
+                    </div>
+                </div>
+
+                <div class="quiz-q">
+                    <p>2. Kdy těleso klesá ke dnu?</p>
+                    <div class="quiz-options">
+                        <label><input type="radio" name="q2" value="a"> Když je gravitační síla větší než vztlaková</label>
+                        <label><input type="radio" name="q2" value="b"> Když je vztlaková síla větší než gravitační</label>
+                        <label><input type="radio" name="q2" value="c"> Když mají obě síly stejnou velikost</label>
+                    </div>
+                </div>
+
+                <div class="quiz-q">
+                    <p>3. Kdo objevil Archimedův zákon podle legendy ve vaně?</p>
+                    <div class="quiz-options">
+                        <label><input type="radio" name="q3" value="a"> Isaac Newton</label>
+                        <label><input type="radio" name="q3" value="b"> Albert Einstein</label>
+                        <label><input type="radio" name="q3" value="c"> Archimedes ze Syrakus</label>
+                    </div>
+                </div>
+
+                <button type="button" class="btn" onclick="checkQuiz()">Vyhodnotit kvíz</button>
+            </form>
+            <div id="quiz-result"></div>
+        </div>
+
+    </div>
+
+    <footer>
+        <p>Projekt do fyziky pro 7. ročník | Vyrobeno s nadšením a spoustou barev 🎨</p>
+    </footer>
+
+    <script>
+        const data = {
+            materials: {
+                wood: { name: 'Dřevo', density: 600, color: '#d97706' },
+                styrofoam: { name: 'Polystyren', density: 20, color: '#f8fafc' },
+                ice: { name: 'Led', density: 920, color: '#bae6fd' },
+                brick: { name: 'Cihla', density: 2000, color: '#dc2626' },
+                iron: { name: 'Železo', density: 7800, color: '#64748b' }
+            },
+            liquids: {
+                water: { name: 'Voda', density: 1000, color: 'rgba(56, 189, 248, 0.7)' },
+                oil: { name: 'Olej', density: 850, color: 'rgba(250, 204, 21, 0.6)' },
+                saltwater: { name: 'Slaná voda', density: 1150, color: 'rgba(45, 212, 191, 0.7)' },
+                honey: { name: 'Med', density: 1420, color: 'rgba(217, 119, 6, 0.8)' }
+            }
+        };
+
+        function updateSimulation() {
+            const matKey = document.getElementById('material').value;
+            const liqKey = document.getElementById('liquid').value;
+
+            const mat = data.materials[matKey];
+            const liq = data.liquids[liqKey];
+
+            document.getElementById('density-obj').innerText = mat.density + ' kg/m³';
+            document.getElementById('density-liq').innerText = liq.density + ' kg/m³';
+            
+            // Text barva pro tmavší/světlejší kostky
+            const blockEl = document.getElementById('block-element');
+            const blockText = document.getElementById('block-text');
+            blockText.innerText = mat.name;
+            if(matKey === 'styrofoam' || matKey === 'ice') {
+                blockText.style.color = '#0f172a';
+                blockText.style.textShadow = 'none';
+            } else {
+                blockText.style.color = 'white';
+                blockText.style.textShadow = '1px 1px 3px black';
+            }
+            
+            const liquidEl = document.getElementById('liquid-element');
+            liquidEl.style.backgroundColor = liq.color;
+            blockEl.style.backgroundColor = mat.color;
+
+            const tankHeight = 450;
+            const liquidHeight = 300;
+            const liquidTop = tankHeight - liquidHeight;
+            const blockHeight = 80;
+
+            let finalTop = 0;
+            let statusText = "";
+            let statusColor = "";
+            
+            let fgSize = 40;
+            let fvzSize = 40;
+
+            if (mat.density < liq.density) {
+                statusText = "Plave na hladině";
+                statusColor = "#10b981"; // Tyrkysovo-zelená (upravená na jasnější)
+                
+                const ratio = mat.density / liq.density;
+                const immersedPx = blockHeight * ratio;
+                finalTop = liquidTop - (blockHeight - immersedPx);
+                
+                fgSize = 45;
+                fvzSize = 45;
+            } else if (mat.density === liq.density) {
+                statusText = "Vznáší se v kapalině";
+                statusColor = "#0ea5e9"; // Jasně modrá
+                finalTop = liquidTop + (liquidHeight / 2) - (blockHeight / 2);
+                
+                fgSize = 45;
+                fvzSize = 45;
+            } else {
+                statusText = "Klesá ke dnu";
+                statusColor = "#f43f5e"; // Růžovo-červená
+                finalTop = tankHeight - blockHeight - 10;
+                
+                fgSize = 70;
+                fvzSize = 30;
+            }
+
+            blockEl.style.top = finalTop + "px";
+
+            const badge = document.getElementById('status-badge');
+            badge.innerText = statusText;
+            badge.style.backgroundColor = statusColor;
+
+            document.getElementById('arrow-g').style.height = fgSize + "px";
+            document.getElementById('arrow-b').style.height = fvzSize + "px";
+        }
+
+        function checkQuiz() {
+            const form = document.getElementById('quiz-form');
+            let score = 0;
+            
+            if (form.q1 && form.q1.value === 'b') score++;
+            if (form.q2 && form.q2.value === 'a') score++;
+            if (form.q3 && form.q3.value === 'c') score++;
+
+            const resultDiv = document.getElementById('quiz-result');
+            resultDiv.style.display = 'block';
+
+            if (score === 3) {
+                // TADY JE ZMĚNA: Modré pozadí a tmavě modrý text místo zeleného!
+                resultDiv.style.background = '#e0e7ff';
+                resultDiv.style.color = '#312e81'; 
+                resultDiv.style.border = '2px solid #6366f1';
+                resultDiv.innerText = '🏆 Fantazie! Máš 3/3 správně. Jsi připraven poslat web učiteli!';
+            } else {
+                // Červeno-oranžové chybové hlášení
+                resultDiv.style.background = '#ffe4e6';
+                resultDiv.style.color = '#be123c';
+                resultDiv.style.border = '2px solid #fda4af';
+                resultDiv.innerText = `Máš ${score} ze 3 správně. Zkus si znovu projít simulátor a opravit chyby.`;
+            }
+        }
+
+        window.onload = updateSimulation;
+    </script>
+</body>
+</html>
